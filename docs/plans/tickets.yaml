@@ -1,0 +1,413 @@
+project_name: knowledge-explorer
+project_path: /Users/sonjayatandon/dev/project-creator/companions/common/knowledge-explorer
+spec_file: docs/plans/2026-03-07-implementation-spec.md
+linear_parent_issue: "CON-275"
+
+tickets:
+  - id: 1
+    linear_id: "CON-276"
+    title: "Create foundation (CLAUDE.md, README.md, .gitignore, settings.json, hook, directories)"
+    size: "M"
+    status: "pending"
+    blocked_by: []
+    description: |
+      Create the foundational files for the Knowledge Explorer companion.
+
+      CLAUDE.md (<100 lines): Project identity for The Pathfinder — source strategist and research coordinator.
+      Key constraints: open source (all git-tracked files generic), D49 refined (writes only to gitignored
+      locations: tracking/ + designated domain), no contextualization (upstream of three-layer filter),
+      confidentiality on external queries. Two modes: Mode 1 (Knowledge Consultant, direct practitioner Q&A)
+      and Mode 2 (Research Planner, via /ask, returns research work plans). Persona voice: collaborative
+      discovery — "Let me show you what I see, and we'll figure out where to go together."
+
+      README.md: Open-source documentation. Setup instructions (clone, configure .knowledge/config.json or
+      use auto-discovery), usage overview (7 skills), configuration (.knowledge/config.json schema,
+      designated domain directory), knowledge architecture (source-maps/, gap-registers/, session-state/).
+      Generic — no user-specific or client-specific content.
+
+      .gitignore: Exclude tracking/, .knowledge/, *.local, .shared/. The tracking/ directory holds
+      user-specific session state. .knowledge/ holds domain config. These must never be committed.
+
+      settings.json: Wire SessionStart hook via cat .claude/hooks/session-start.md. No other hooks
+      for ground floor (command-logging deferred).
+
+      .claude/hooks/session-start.md: 5-7 critical rules, positive framing. Must include: cite all sources
+      (file paths, URLs, book refs), write only to gitignored locations, no client-identifying info in
+      external queries, present findings then let practitioner route, read designated domain for prior
+      source maps and gap registers.
+
+      Directory structure: Create .claude/skills/, .claude/rules/, .claude/hooks/, tracking/ (with .gitkeep),
+      templates/, docs/plans/. Context/ and docs/plans/ already exist.
+
+      Follow best-practice-companion-standards for structure and claude-code-configuration for reliability
+      hierarchy placement.
+    input_files:
+      - "context/requirements.md"
+      - "context/constraints.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - "CLAUDE.md"
+      - "README.md"
+      - ".gitignore"
+      - ".claude/settings.json"
+      - ".claude/hooks/session-start.md"
+      - "tracking/.gitkeep"
+    acceptance_criteria:
+      - "CLAUDE.md exists and is under 100 lines"
+      - "CLAUDE.md contains persona (The Pathfinder), two modes, key constraints (open source, D49, no contextualization, confidentiality)"
+      - "README.md exists with setup, usage, configuration, and knowledge architecture sections"
+      - "README.md contains no user-specific or client-specific content"
+      - ".gitignore excludes tracking/, .knowledge/, *.local, .shared/"
+      - ".claude/settings.json wires SessionStart hook"
+      - ".claude/hooks/session-start.md contains 5-7 critical rules with positive framing"
+      - "All directories exist: .claude/skills/, .claude/rules/, .claude/hooks/, tracking/, templates/"
+
+  - id: 2
+    linear_id: "CON-277"
+    title: "Create rules (citation-format, confidentiality, write-boundary)"
+    size: "S"
+    status: "pending"
+    blocked_by: [1]
+    description: |
+      Create three path-scoped rules for the Knowledge Explorer.
+
+      .claude/rules/citation-format.md: Source citation conventions. Every finding must cite its source:
+      file paths for internal sources (relative from PC root), URLs for web sources, book references
+      (author, title, chapter/page). Format: [Source: path/to/file.md] or [Source: URL] or
+      [Source: Author, Title, Ch. N]. No uncited claims. Glob scope: all files.
+
+      .claude/rules/confidentiality.md: External query confidentiality. When using WebSearch or WebFetch,
+      queries must never contain client names, project names, proprietary terminology, or any identifying
+      information. Rephrase queries to be generic. Example: instead of "Acme Corp contract review SOP"
+      search "contract review standard operating procedure best practices". Glob scope: all files.
+
+      .claude/rules/write-boundary.md: D49 write constraint enforcement. The KE writes only to gitignored
+      locations: tracking/ (session state, write-target designation) and the user-designated domain directory
+      (source maps, gap registers). Never write to git-tracked files during normal operation. Never create
+      or modify files outside these boundaries. Glob scope: all files.
+
+      Each rule: YAML frontmatter with globs, under 30 lines, positive framing.
+    input_files:
+      - "context/constraints.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - ".claude/rules/citation-format.md"
+      - ".claude/rules/confidentiality.md"
+      - ".claude/rules/write-boundary.md"
+    acceptance_criteria:
+      - "All three rules exist under .claude/rules/"
+      - "Each rule has YAML frontmatter with globs field"
+      - "Each rule is under 30 lines"
+      - "Each rule uses positive framing (not negative/prohibitive)"
+      - "Citation rule covers file paths, URLs, and book references"
+      - "Confidentiality rule addresses external query sanitization"
+      - "Write-boundary rule specifies tracking/ and designated domain as allowed targets"
+
+  - id: 3
+    linear_id: "CON-278"
+    title: "Create universal skills (/ask, /capture-capability, /apply-capability)"
+    size: "M"
+    status: "pending"
+    blocked_by: [1]
+    description: |
+      Create the three universal skills. The KE is the reference implementation — these are the canonical
+      versions that other companions should match.
+
+      .claude/skills/ask/SKILL.md: Cross-companion communication. Compose structured handoff messages
+      from the KE to other companions. Resolution: scan companions/ for CLAUDE.md files, match by name.
+      Message structure: header (from/to/date/source), What This Is, The Core Read, Focus guidance,
+      Language/Tone (if client-facing), Key Signals, Context to Read, Next Steps. Omit empty sections.
+      The KE's /ask messages will often contain source maps, research findings, or gap identification
+      that domain companions should act on.
+
+      .claude/skills/capture-capability/SKILL.md: Capture a reusable pattern as a capability kit.
+      Identify the pattern (what recurs across companions), extract the standard (what makes it work),
+      structure as capability (CAPABILITY.md with integration guide), suggest placement
+      (public-kits/ or private-kits/). The KE may capture research patterns, source strategy patterns,
+      or cross-domain connection patterns.
+
+      .claude/skills/apply-capability/SKILL.md: Apply a capability's standards to a target artifact.
+      Read the capability's CAPABILITY.md and integration guide, identify what needs to change in the
+      target, apply standards, log the application. The KE applies capabilities during its own build
+      and maintenance.
+
+      All three: user-invocable, single skills (disable-model-invocation: true).
+      Follow best-practice-companion-standards for skill structure.
+    input_files:
+      - "context/requirements.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - ".claude/skills/ask/SKILL.md"
+      - ".claude/skills/capture-capability/SKILL.md"
+      - ".claude/skills/apply-capability/SKILL.md"
+    acceptance_criteria:
+      - "All three skills exist under .claude/skills/"
+      - "Each skill has proper SKILL.md frontmatter"
+      - "Each is user-invocable with disable-model-invocation: true"
+      - "/ask resolves companions by scanning companions/ directory"
+      - "/ask outputs structured handoff messages with required sections"
+      - "/capture-capability identifies patterns and structures as capability kits"
+      - "/apply-capability reads capability standards and applies to target"
+
+  - id: 4
+    linear_id: "CON-279"
+    title: "Create fitted skills (/brief, /checkpoint)"
+    size: "M"
+    status: "pending"
+    blocked_by: [1]
+    description: |
+      Create two session hygiene skills adapted to the KE's domain.
+
+      .claude/skills/brief/SKILL.md: Session orientation for The Pathfinder. On session start:
+      1. Read .knowledge/config.json for registered domains (fallback: auto-discover companions/ and
+         companion-kits/). Report what domains are visible.
+      2. Read tracking/write-target.md for designated domain directory. If not set, note it and suggest
+         /configure.
+      3. If write-target is set, scan designated domain for existing source maps and gap registers.
+         Report what prior research exists.
+      4. Scan ecosystem research state: read reference/ metadata across companion directories
+         (last_refreshed, refresh_trigger fields). Identify stale research. Check knowledge-refresh-logs
+         if they exist. Check library/ directories for processed materials.
+      5. Read tracking/last-session.md if it exists for session continuity.
+      6. Present orientation summary: domains visible, write target, prior research, ecosystem state,
+         last session context.
+
+      .claude/skills/checkpoint/SKILL.md: Session capture for The Pathfinder. Before ending:
+      1. Summarize what was explored this session (questions asked, sources found, gaps identified).
+      2. If write-target is set, persist source maps to designated-domain/source-maps/ and gap registers
+         to designated-domain/gap-registers/ (using templates/).
+      3. Write tracking/last-session.md with session state (what was explored, what's pending,
+         cross-companion signals to flag).
+      4. Flag any cross-companion signals (findings that should be routed via /ask to specific companions).
+      5. Present checkpoint summary.
+
+      Both: user-invocable, single skills. Follow session-hygiene capability standards.
+    input_files:
+      - "context/requirements.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - ".claude/skills/brief/SKILL.md"
+      - ".claude/skills/checkpoint/SKILL.md"
+    acceptance_criteria:
+      - "Both skills exist under .claude/skills/"
+      - "Each has proper SKILL.md frontmatter (user-invocable, disable-model-invocation: true)"
+      - "/brief reads .knowledge/config.json with auto-discovery fallback"
+      - "/brief scans designated domain for prior source maps and gap registers"
+      - "/brief scans ecosystem research state (reference metadata, refresh logs, library)"
+      - "/checkpoint persists source maps and gap registers to designated domain"
+      - "/checkpoint writes tracking/last-session.md"
+      - "/checkpoint flags cross-companion signals"
+
+  - id: 5
+    linear_id: "CON-280"
+    title: "Create domain-specific skills (/explore, /configure)"
+    size: "M"
+    status: "pending"
+    blocked_by: [1, 2]
+    description: |
+      Create two domain-specific skills for the Knowledge Explorer.
+
+      .claude/skills/explore/SKILL.md: The main Mode 1 pathfinding interaction. This is the core skill.
+      1. Accept a question or topic from the practitioner.
+      2. Search internal sources first: registered domains (.knowledge/config.json), companion ecosystem
+         (companions/, companion-kits/), reference/ directories. Use Glob and Grep for file discovery,
+         Read for content. Cite every source found.
+      3. Cross-source pattern connection: identify connections across sources that vertical companions
+         can't see. This is the KE's unique value.
+      4. Reverse-prompt the practitioner on authoritativeness: "I found X in [source]. Here's why I
+         think it's authoritative: [reason]. Does that match your understanding?" Let the practitioner
+         evaluate and redirect.
+      5. Gap identification: proactively note what's missing. "I expected to find X but didn't. This
+         might be a gap worth investigating."
+      6. External research (if needed): suggest WebSearch/WebFetch queries. Practitioner approves.
+         Respect confidentiality rule — no client-identifying info in queries.
+      7. Structure findings: "Start here [anchor source], look for adjacent threads from [related sources],
+         gap to investigate [what's missing]."
+      8. Research pipeline coordination: suggest which companion should contextualize findings, recommend
+         books to /read-book if relevant, suggest library targets.
+      9. Offer to persist: source maps and gap registers to designated domain (if write-target set).
+
+      Uses reverse-prompting capability as core interaction pattern.
+
+      .claude/skills/configure/SKILL.md: First-run setup.
+      1. Check for .knowledge/config.json at PC root. If missing, guide creation or note auto-discovery.
+      2. Designate write-target: ask practitioner which domain directory should receive source maps and
+         gap registers. Write to tracking/write-target.md.
+      3. Verify write-target directory exists and is writable (gitignored).
+      4. Create subdirectories if needed: source-maps/, gap-registers/, session-state/.
+      5. Confirm configuration and suggest /brief to see the full landscape.
+
+      Both: user-invocable, single skills.
+    input_files:
+      - "context/requirements.md"
+      - "context/constraints.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - ".claude/skills/explore/SKILL.md"
+      - ".claude/skills/configure/SKILL.md"
+    acceptance_criteria:
+      - "Both skills exist under .claude/skills/"
+      - "Each has proper SKILL.md frontmatter (user-invocable, disable-model-invocation: true)"
+      - "/explore searches internal sources with citations"
+      - "/explore reverse-prompts on authoritativeness"
+      - "/explore identifies gaps proactively"
+      - "/explore respects confidentiality for external queries"
+      - "/explore offers to persist source maps and gap registers"
+      - "/configure checks .knowledge/config.json and guides setup"
+      - "/configure designates write-target in tracking/write-target.md"
+      - "/configure creates domain subdirectories (source-maps/, gap-registers/, session-state/)"
+
+  - id: 6
+    linear_id: "CON-281"
+    title: "Create templates (source-map, gap-register)"
+    size: "S"
+    status: "pending"
+    blocked_by: [1]
+    description: |
+      Create two research artifact templates.
+
+      templates/source-map.md: Template for source map artifacts written to designated domain.
+      Structure:
+      - Header: topic, date, session reference
+      - Anchor Sources: table with source path/URL, type (internal/external), authority rationale,
+        domain, last verified date
+      - Adjacent Threads: related sources worth following, with brief rationale
+      - Cross-Source Connections: patterns the KE identified across sources
+      - Routing Suggestions: which companion should contextualize which finding
+      - Notes: anything that doesn't fit above
+
+      templates/gap-register.md: Template for gap register artifacts.
+      Structure:
+      - Header: topic, date, session reference
+      - Gaps Identified: table with gap description, expected location, actual state (missing/partial/stale),
+        impact (what's blocked or degraded), suggested action
+      - Pattern Notes: recurring gaps across sessions (maturation signals)
+      - Priority Assessment: which gaps matter most and why
+      - Notes: anything that doesn't fit above
+
+      Both templates should be generic (no user-specific content) and include instructions for use.
+    input_files:
+      - "context/requirements.md"
+      - "context/decisions.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - "templates/source-map.md"
+      - "templates/gap-register.md"
+    acceptance_criteria:
+      - "Both templates exist under templates/"
+      - "Source map template has anchor sources, adjacent threads, cross-source connections, routing suggestions"
+      - "Gap register template has gaps identified, pattern notes, priority assessment"
+      - "Both include usage instructions"
+      - "Both are generic (no user-specific content)"
+
+  - id: 7
+    linear_id: "CON-282"
+    title: "Create companion-guide.md"
+    size: "M"
+    status: "pending"
+    blocked_by: [3, 4, 5]
+    description: |
+      Create the operational playbook for the Knowledge Explorer. This renders in the Knowledge Workbench
+      right pane and serves as the human-readable guide to using the companion.
+
+      companion-guide.md structure:
+      - Identity: The Pathfinder — source strategist and research coordinator
+      - Two Modes: Mode 1 (Knowledge Consultant) and Mode 2 (Research Planner via /ask)
+      - Quick Start: /configure (first run), /brief (each session), /explore (main interaction),
+        /checkpoint (end session)
+      - Skills Reference: all 7 skills with usage, purpose, and examples
+        - /explore — main pathfinding, source discovery, gap identification
+        - /configure — first-run setup, domain designation
+        - /brief — session orientation
+        - /checkpoint — session capture
+        - /ask — cross-companion communication
+        - /capture-capability — pattern capture
+        - /apply-capability — capability application
+      - Knowledge Sources: registered domains, companion ecosystem, internet (gated)
+      - Research Artifacts: source maps (what they are, where they go), gap registers (what they are,
+        where they go), research work plans (Mode 2, not persisted)
+      - Write Boundaries: what the KE can and cannot write, where artifacts go
+      - Ecosystem Position: upstream of domain companions, sequential lifecycle triad
+      - Configuration: .knowledge/config.json, tracking/write-target.md, auto-discovery fallback
+
+      Follow companion-guide capability standards. Generic content only — no user-specific references.
+    input_files:
+      - "context/requirements.md"
+      - "context/constraints.md"
+      - "context/decisions.md"
+      - ".claude/skills/explore/SKILL.md"
+      - ".claude/skills/configure/SKILL.md"
+      - ".claude/skills/brief/SKILL.md"
+      - ".claude/skills/checkpoint/SKILL.md"
+      - ".claude/skills/ask/SKILL.md"
+      - ".claude/skills/capture-capability/SKILL.md"
+      - ".claude/skills/apply-capability/SKILL.md"
+      - "docs/plans/2026-03-07-implementation-spec.md"
+    output_files:
+      - "companion-guide.md"
+    acceptance_criteria:
+      - "companion-guide.md exists at project root"
+      - "Contains identity, two modes, quick start, skills reference, knowledge sources"
+      - "Contains research artifacts, write boundaries, ecosystem position, configuration"
+      - "All 7 skills documented with usage and purpose"
+      - "Generic content — no user-specific references"
+      - "Structured for Knowledge Workbench right-pane rendering"
+
+  - id: 8
+    linear_id: "CON-283"
+    title: "Verify companion against standards"
+    size: "S"
+    status: "pending"
+    blocked_by: [7]
+    description: |
+      Run a full verification of the Knowledge Explorer companion against companion-standards and the
+      implementation spec acceptance criteria.
+
+      Verification checklist:
+      1. Directory structure matches spec (all directories exist, correct placement)
+      2. CLAUDE.md under 100 lines, contains identity and key constraints
+      3. README.md exists, generic, has setup/usage/configuration
+      4. .gitignore excludes tracking/, .knowledge/, *.local, .shared/
+      5. settings.json wires SessionStart hook correctly
+      6. session-start.md has 5-7 critical rules, positive framing
+      7. All 3 rules exist, have frontmatter with globs, under 30 lines each
+      8. All 7 skills exist with proper SKILL.md frontmatter
+      9. Both templates exist with proper structure
+      10. companion-guide.md exists with all required sections
+      11. No user-specific content in any git-tracked file
+      12. Context files (requirements.md, constraints.md, decisions.md, questions.md) present
+      13. Implementation spec success criteria all addressable
+
+      Report any issues found. This is a read-only verification — do not modify files.
+    input_files:
+      - "docs/plans/2026-03-07-implementation-spec.md"
+      - "CLAUDE.md"
+      - "README.md"
+      - ".gitignore"
+      - ".claude/settings.json"
+      - ".claude/hooks/session-start.md"
+      - ".claude/rules/citation-format.md"
+      - ".claude/rules/confidentiality.md"
+      - ".claude/rules/write-boundary.md"
+      - ".claude/skills/ask/SKILL.md"
+      - ".claude/skills/capture-capability/SKILL.md"
+      - ".claude/skills/apply-capability/SKILL.md"
+      - ".claude/skills/brief/SKILL.md"
+      - ".claude/skills/checkpoint/SKILL.md"
+      - ".claude/skills/explore/SKILL.md"
+      - ".claude/skills/configure/SKILL.md"
+      - "templates/source-map.md"
+      - "templates/gap-register.md"
+      - "companion-guide.md"
+    output_files:
+      - "docs/plans/build-progress.md"
+    acceptance_criteria:
+      - "All 13 verification checks pass"
+      - "build-progress.md updated with final verification results"
+      - "No user-specific content found in git-tracked files"
+      - "All implementation spec success criteria addressed"
