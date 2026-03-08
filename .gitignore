@@ -1,0 +1,11 @@
+# User-specific session state
+tracking/
+
+# Domain configuration
+.knowledge/
+
+# Local overrides
+*.local
+
+# Shared files
+.shared/

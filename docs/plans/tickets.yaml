@@ -1,11 +1,9 @@
 project_name: knowledge-explorer
-project_path: /Users/sonjayatandon/dev/project-creator/companions/common/knowledge-explorer
+project_path: companions/common/knowledge-explorer
 spec_file: docs/plans/2026-03-07-implementation-spec.md
-linear_parent_issue: "CON-275"
 
 tickets:
   - id: 1
-    linear_id: "CON-276"
     title: "Create foundation (CLAUDE.md, README.md, .gitignore, settings.json, hook, directories)"
     size: "M"
     status: "pending"
@@ -64,7 +62,6 @@ tickets:
       - "All directories exist: .claude/skills/, .claude/rules/, .claude/hooks/, tracking/, templates/"
 
   - id: 2
-    linear_id: "CON-277"
     title: "Create rules (citation-format, confidentiality, write-boundary)"
     size: "S"
     status: "pending"
@@ -106,7 +103,6 @@ tickets:
       - "Write-boundary rule specifies tracking/ and designated domain as allowed targets"
 
   - id: 3
-    linear_id: "CON-278"
     title: "Create universal skills (/ask, /capture-capability, /apply-capability)"
     size: "M"
     status: "pending"
@@ -153,7 +149,6 @@ tickets:
       - "/apply-capability reads capability standards and applies to target"
 
   - id: 4
-    linear_id: "CON-279"
     title: "Create fitted skills (/brief, /checkpoint)"
     size: "M"
     status: "pending"
@@ -203,7 +198,6 @@ tickets:
       - "/checkpoint flags cross-companion signals"
 
   - id: 5
-    linear_id: "CON-280"
     title: "Create domain-specific skills (/explore, /configure)"
     size: "M"
     status: "pending"
@@ -263,7 +257,6 @@ tickets:
       - "/configure creates domain subdirectories (source-maps/, gap-registers/, session-state/)"
 
   - id: 6
-    linear_id: "CON-281"
     title: "Create templates (source-map, gap-register)"
     size: "S"
     status: "pending"
@@ -306,7 +299,6 @@ tickets:
       - "Both are generic (no user-specific content)"
 
   - id: 7
-    linear_id: "CON-282"
     title: "Create companion-guide.md"
     size: "M"
     status: "pending"
@@ -359,7 +351,6 @@ tickets:
       - "Structured for Knowledge Workbench right-pane rendering"
 
   - id: 8
-    linear_id: "CON-283"
     title: "Verify companion against standards"
     size: "S"
     status: "pending"

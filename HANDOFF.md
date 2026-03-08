@@ -32,7 +32,7 @@ Intake complete (~85% seeded). The Knowledge Explorer is the first horizontal, o
 
 ## Key Reference Documents
 
-- DZR handoff: `companions/consortium.team/ecosystem-architect/docs/handoffs/knowledge-explorer-dzr-handoff.md`
-- PM spec: `companions/consortium.team/practice-strategist/docs/specs/knowledge-explorer-companion.md`
-- SA research pattern: `companions/consortium.team/software-architect-companion/.claude/agents/research-synthesizer.md`
-- Ecosystem invariants: `companions/consortium.team/ecosystem-architect/invariants.md`
+- DZR handoff: the ecosystem architect's handoff document for this companion
+- PM spec: the practice strategist's spec for this companion
+- SA research pattern: the software architect's research-synthesizer agent
+- Ecosystem invariants: the ecosystem architect's invariants file

@@ -1,6 +1,6 @@
 ---
 project: common/knowledge-explorer
-project_path: /Users/sonjayatandon/dev/project-creator/companions/common/knowledge-explorer
+project_path: companions/common/knowledge-explorer
 created: 2026-03-07
 status: cultivation
 ---
