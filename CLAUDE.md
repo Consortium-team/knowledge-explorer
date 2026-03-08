@@ -56,6 +56,7 @@ session-state/        # /checkpoint writes, /brief reads
 | Skill | Type | Purpose |
 |-------|------|---------|
 | `/explore` | Domain-specific | Main pathfinding interaction |
+| `/contextualize` | Domain-specific | Contextualize any source for a target companion |
 | `/configure` | Domain-specific | First-run setup, write-target designation |
 | `/brief` | Fitted | Session orientation |
 | `/checkpoint` | Fitted | Session capture |

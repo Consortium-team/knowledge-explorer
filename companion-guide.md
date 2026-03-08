@@ -10,6 +10,7 @@ How to use the Knowledge Explorer (The Pathfinder) to find authoritative sources
 
 ```
 /explore                                          Conversational source discovery and gap identification
+/contextualize [search-term] [client/companion]   Contextualize library or research for a target companion
 /configure                                        First-run setup: domain config, write-target designation
 ```
 
@@ -57,12 +58,16 @@ flowchart TD
     CONFIGURE -->|"No"| BRIEF
     BRIEF --> PICK
 
+    CONTEXTUALIZE["/contextualize\nContextualize source for companion"]
+
     PICK -->|"Research question"| EXPLORE
+    PICK -->|"Contextualize for companion"| CONTEXTUALIZE
     PICK -->|"Share findings with companion"| ASK
     PICK -->|"Pattern worth capturing"| CAPTURE
     PICK -->|"Align to a standard"| APPLY
 
     EXPLORE --> PICK
+    CONTEXTUALIZE --> PICK
     ASK --> PICK
     CAPTURE --> PICK
     APPLY --> PICK
@@ -82,6 +87,7 @@ A typical session runs 2-4 commands before checkpointing. You might:
 - `/brief` then `/capture-capability` to extract a source strategy pattern discovered during prior sessions
 - `/brief` then `/apply-capability reverse-prompting` to audit the explore skill against the standard
 - `/brief` reveals stale research, then `/explore` to refresh those sources, then `/ask` the domain companion to re-contextualize
+- `/brief` then `/contextualize cohumain consortium.team/ecosystem-architect` to contextualize a research paper for a specific companion
 
 The loop is deliberate. Each command reads the current state of the knowledge ecosystem (domains, source maps, gap registers, session state), so later commands in a session build on earlier ones.
 
@@ -134,6 +140,16 @@ Research work plans are NOT persisted by the KE. The receiving companion owns th
 | Want to identify knowledge gaps proactively | `/explore` |
 
 **`/explore` is the main interaction. It searches internal knowledge sources, identifies cross-source connections, reverse-prompts on authoritativeness, surfaces gaps, and offers to persist source maps and gap registers.**
+
+### Contextualizing for Companions
+
+| Situation | Command |
+|-----------|---------|
+| Library book/article needs companion-specific reference | `/contextualize [search-term] [client/companion]` |
+| Source map findings need companion filtering | `/contextualize [search-term] [client/companion]` |
+| Gap register needs companion-specific prioritization | `/contextualize [search-term] [client/companion]` |
+
+**`/contextualize` takes any knowledge source -- library books, articles, source maps, or gap registers -- and produces a companion-specific reference file. It leverages KE's cross-ecosystem visibility to identify reinforcing patterns and tensions across companions.**
 
 ### Sharing Findings
 
@@ -215,6 +231,8 @@ The KE reads metadata across the ecosystem to understand what has been researche
 
 **Template:** `templates/gap-register.md`
 
+**Note:** Both source maps and gap registers can be consumed as inputs to `/contextualize`, which evaluates and reframes their content for a specific target companion.
+
 ### Research Work Plans (Mode 2)
 
 **What they are:** Structured R-tasks with anchor sources, adjacent thread suggestions, and decision gates. Produced in response to `/ask` requests from other companions.
@@ -232,10 +250,14 @@ The Knowledge Explorer writes only to gitignored locations.
 | `tracking/` | Session state, write-target designation, configuration pointers |
 | User-designated domain directory | Source maps, gap registers, session state |
 
+| Allowed Write Target | What Goes There |
+|---------------------|-----------------|
+| Target companion's `reference/` directory | Companion-specific reference files via `/contextualize` (bounded D49 exception) |
+
 | The KE Does NOT Write To | Why |
 |--------------------------|-----|
 | Its own git-tracked files | Open-source repository stays clean |
-| Other companions' files | No overlapping ownership (EA-INV-003) |
+| Other companions' files (except via `/contextualize`) | No overlapping ownership (EA-INV-003) |
 | Undesignated directories | Practitioner must explicitly designate via `/configure` |
 
 When no write target is designated, the KE operates in read-only mode and presents findings conversationally without persisting.
@@ -257,7 +279,7 @@ KE (source) --> Domain Companions (contextualize) --> Knowledge Architect (encod
 | **Ecosystem Architect** | Peer, escalation target | Ambiguous routing decisions, ecosystem-level patterns |
 | **Project Creator** | Parent system | KE is a common companion shipped with the Knowledge Workbench |
 
-The KE owns "where knowledge comes from." Domain companions own contextualization. The Knowledge Architect owns encoding. The Ecosystem Architect choreographs the flow.
+The KE owns "where knowledge comes from." Domain companions own contextualization. The Knowledge Architect owns encoding. The Ecosystem Architect choreographs the flow. When `/contextualize` is invoked, KE can also contextualize directly -- producing companion-specific reference files enriched with cross-ecosystem connections that no single domain companion can see.
 
 ---
 
@@ -308,7 +330,7 @@ This ensures the KE is functional without any configuration, though explicit dom
 
 ## Key Principles
 
-- **Find paths, do not walk them.** The KE discovers and structures; domain companions contextualize and apply.
+- **Find paths, do not walk them.** The KE discovers and structures; domain companions contextualize and apply. Exception: when `/contextualize` is explicitly invoked, the KE contextualizes as a deliberate service -- similar to how `/ask` crosses companion boundaries by design.
 - **Cite every source.** No finding is presented without a file path, URL, or book reference. Traceability is non-negotiable.
 - **Reverse-prompt on authoritativeness.** The practitioner's expertise determines what is authoritative. Present evidence and collaborate on the evaluation.
 - **See horizontally.** Cross-source connections are the KE's unique value -- patterns, tensions, and reinforcements that vertical companions cannot see.
